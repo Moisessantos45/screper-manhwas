@@ -1,0 +1,54 @@
+# ============================================================
+# CONFIGURACIÓN DEL SCRAPER DE MANGA/MANHWA
+# ============================================================
+# Nota: Cualquier argumento pasado por la línea de comandos (CLI)
+# tendrá prioridad sobre los valores definidos en este archivo.
+
+[scraper]
+# URL de la serie a procesar (recuerda usar comillas si la pasas por CLI)
+url = "https://lector-mangas.lat/comics/el-heroe-regresa-a-la-academia"
+
+# Opcional: Ruta a un archivo JSON con datos maestros ya extraídos.
+# Si se define (o se pasa con --file "./data/archivo.json"), el programa
+# omite la navegación web y descarga directamente las imágenes de ese archivo.
+# file = "./data/el_heroe_regresa_a_la_academia_master.json"
+
+# Modo de ejecución (cuando se usa con 'url'):
+# - "info": Solo extrae metadatos generales (título, descripción, portada)
+# - "chapters": Extrae metadatos y la lista de capítulos con sus links
+# - "scrape": Extrae metadatos, capítulos y los enlaces de todas las imágenes
+# - "download": Todo lo anterior y descarga las imágenes al disco
+mode = "chapters"
+
+# Nombre personalizado para la serie (carpeta y archivos JSON).
+# Si se deja vacío, se genera automáticamente del título/URL.
+# name = "mi_serie"
+
+# Rango de capítulos a procesar (opcional)
+# start = 1.0
+# end = 5.0
+
+# Límite máximo de capítulos a procesar (opcional)
+# limit = 3
+
+# Retardo en segundos entre capítulos para evitar bloqueos por rate limiting
+delay = 2.0
+
+# Retardo en segundos entre cada imagen individual (útil si el servidor tiene rate limits)
+image_delay = 0.1
+
+# Número de pestañas de navegador simultáneas para extraer imágenes de capítulos
+concurrency = 3
+
+# Número de descargas de imágenes simultáneas (por defecto en la clase es 10)
+# Puedes reducirlo (ej. 3, 5 u 8) si el servidor tiene rate limits agresivos
+download_concurrency = 10
+
+# Modo sin interfaz gráfica para el navegador (true = headless, false = visible)
+headless = true
+
+# Carpeta base para las descargas de imágenes
+output_dir = "capitulos"
+
+# Carpeta donde se guardan los archivos JSON
+data_dir = "data"
