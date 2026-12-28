@@ -55,16 +55,16 @@ async def main():
     input_file = args.file
 
     if not os.path.exists(input_file):
-        print(f" No se encontró {input_file}. Asegúrate de que el archivo exista.")
+        print(f"No se encontró {input_file}. Asegúrate de que el archivo exista.")
         return
 
     print("=" * 60)
-    print(" DESCARGADOR DE CAPÍTULOS")
-    print(f" Archivo: {input_file}")
-    print(f" Concurrencia de descargas: {args.concurrency} (default: {DEFAULT_CONCURRENCY})")
-    print(f" Delay entre capítulos: {args.delay}s")
+    print("DESCARGADOR DE CAPÍTULOS")
+    print(f"Archivo: {input_file}")
+    print(f"Concurrencia de descargas: {args.concurrency} (default: {DEFAULT_CONCURRENCY})")
+    print(f"Delay entre capítulos: {args.delay}s")
     if args.image_delay > 0:
-        print(f" Delay entre imágenes: {args.image_delay}s")
+        print(f"Delay entre imágenes: {args.image_delay}s")
     print("=" * 60)
 
     with open(input_file, "r", encoding="utf-8") as f:

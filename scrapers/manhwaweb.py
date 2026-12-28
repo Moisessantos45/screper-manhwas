@@ -10,7 +10,7 @@ class ManhwaWebScraper(BaseScraper):
 
     @classmethod
     def can_handle(cls, url: str) -> bool:
-        return "manhwaweb.com" in url.lower()
+        return "manhwaweb.com"in url.lower()
 
     async def extract_info(self, page: Page, url: str) -> dict[str, Any]:
         await page.goto(url, wait_until="domcontentloaded", timeout=60000)
@@ -51,7 +51,7 @@ class ManhwaWebScraper(BaseScraper):
         # Manejo de botón "Ver Todo"
         ver_todo = page.locator("button.ver_todo")
         if await ver_todo.is_visible():
-            print(" Haciendo clic en 'Ver Todo'...")
+            print("Haciendo clic en 'Ver Todo'...")
             await ver_todo.click()
             await page.wait_for_timeout(1500)
 
@@ -60,24 +60,46 @@ class ManhwaWebScraper(BaseScraper):
 
         for item in items:
             try:
-                # 1. Extraer texto del número
-                numero_el = item.locator(
-                    "div[class*='text-lg'], div[class*='text-sm']"
-                ).first
-                numero_text = (await numero_el.inner_text()).strip()
-
-                # 2. Extraer link
-                link_el = item.locator("a[href*='/leer/']")
+                # 1. Extraer link primero (también sirve de respaldo para el número)
+                link_el = item.locator("a[href*='/leer/']").first
                 link = await link_el.get_attribute("href")
                 full_link = f"https://www.manhwaweb.com{link}" if link and not link.startswith("http") else (link or "")
 
-                # 3. Extraer fecha
+                # 2. Extraer texto del número (nuevo HTML usa <h3>, antiguo usaba <div>)
+                numero_text = ""
+                h3_el = item.locator("h3").first
+                if await h3_el.count() > 0:
+                    numero_text = (await h3_el.inner_text()).strip()
+                else:
+                    # Fallback para estructura anterior (fuera del enlace <a>)
+                    old_el = item.locator("div.flex.justify-between > div").first
+                    if await old_el.count() > 0:
+                        numero_text = (await old_el.inner_text()).strip()
+
+                # Si aún no tiene número válido, inferir desde el link (..._ID-NUM_01)
+                num_float = parse_chapter_number(numero_text)
+                if num_float is None and link:
+                    m_cap = re.search(r"_\d+-(\d+(?:\.\d+)?)", link)
+                    if m_cap:
+                        num_float = float(m_cap.group(1))
+                        numero_text = f"Capitulo {m_cap.group(1)}"
+
+                if not numero_text:
+                    numero_text = f"Capitulo {num_float:g}" if num_float is not None else "Capitulo_Desconocido"
+
+                # 3. Extraer fecha (nuevo HTML: span con fecha, antiguo: .text-verde-fin div)
+                fecha = "N/A"
                 fecha_el = item.locator(".text-verde-fin div").last
-                fecha = (
-                    (await fecha_el.inner_text()).strip()
-                    if await fecha_el.count() > 0
-                    else "N/A"
-                )
+                if await fecha_el.count() > 0:
+                    fecha = (await fecha_el.inner_text()).strip()
+                else:
+                    # Nuevo formato: <span>05/10/2026</span> dentro del enlace
+                    spans = await link_el.locator("span").all_inner_texts()
+                    for sp in reversed(spans):
+                        sp = sp.strip()
+                        if re.match(r"\d{2}/\d{2}/\d{4}", sp):
+                            fecha = sp
+                            break
 
                 # 4. Extraer ID
                 id_part = "N/A"
@@ -85,8 +107,6 @@ class ManhwaWebScraper(BaseScraper):
                     match = re.search(r"_(\d+)", link)
                     if match:
                         id_part = match.group(1)
-
-                num_float = parse_chapter_number(numero_text)
 
                 capitulos.append(
                     {
@@ -120,7 +140,7 @@ class ManhwaWebScraper(BaseScraper):
         urls_imagenes = []
         for img in image_elements:
             src = await img.get_attribute("src")
-            if src and "loading.gif" not in src:
+            if src and "loading.gif"not in src:
                 urls_imagenes.append(src)
 
         return urls_imagenes

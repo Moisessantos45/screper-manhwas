@@ -24,9 +24,9 @@ def obtener_referer_adecuado(url: str, intento: int = 1) -> str | None:
         return None # Probar sin Referer
 
     url_lower = url.lower()
-    if "lector-mangas.lat" in url_lower:
+    if "lector-mangas.lat"in url_lower:
         return "https://lector-mangas.lat/"
-    if "manhwaweb.com" in url_lower or "img1mw.xyz" in url_lower or "img2mw.xyz" in url_lower:
+    if "manhwaweb.com"in url_lower or "img1mw.xyz"in url_lower or "img2mw.xyz"in url_lower:
         return "https://www.manhwaweb.com/"
 
     parsed = urllib.parse.urlparse(url)
@@ -81,7 +81,7 @@ async def descargar_imagen(
                     # descargamos a través de la pila de red real de Chromium (bypassa Cloudflare)
                     if response.status_code == 403 and playwright_context is not None:
                         try:
-                            req_headers = {"Referer": "https://www.manhwaweb.com/"} if "img1mw" in url else {}
+                            req_headers = {"Referer": "https://www.manhwaweb.com/"} if "img1mw"in url else {}
                             pw_res = await playwright_context.request.get(url, headers=req_headers, timeout=30000)
                             if pw_res.status == 200:
                                 body = await pw_res.body()
@@ -96,14 +96,14 @@ async def descargar_imagen(
                         await asyncio.sleep(espera)
                         continue
                     else:
-                        print(f" [Error {response.status_code}] Falló tras {max_retries} intentos: {url}")
+                        print(f"[Error {response.status_code}] Falló tras {max_retries} intentos: {url}")
                         return False
 
             except Exception as e:
                 if intento < max_retries:
                     await asyncio.sleep(intento * 1.5)
                     continue
-                print(f" [Fallo en imagen]: {url} ({e})")
+                print(f"[Fallo en imagen]: {url} ({e})")
                 return False
 
         return False
@@ -125,19 +125,19 @@ async def descargar_capitulo(
 
     imagenes = capitulo.get("imagenes", [])
     if not imagenes:
-        print(f" {numero_raw}: Sin imágenes registradas.")
+        print(f"{numero_raw}: Sin imágenes registradas.")
         return 0
 
-    print(f" Descargando {numero_raw} ({len(imagenes)} imágenes)...")
+    print(f"Descargando {numero_raw} ({len(imagenes)} imágenes)...")
 
     descargadas = 0
     tareas = []
     for i, url in enumerate(imagenes):
         ext = ".webp"
         url_lower = url.lower()
-        if ".png" in url_lower:
+        if ".png"in url_lower:
             ext = ".png"
-        elif ".jpg" in url_lower or ".jpeg" in url_lower:
+        elif ".jpg"in url_lower or ".jpeg"in url_lower:
             ext = ".jpg"
 
         nombre_archivo = f"{i+1:03d}{ext}"
@@ -167,7 +167,7 @@ async def descargar_capitulo(
             resultados = await asyncio.gather(*tareas)
             descargadas += sum(1 for r in resultados if r)
 
-    print(f" {numero_raw}: Finalizado ({descargadas}/{len(imagenes)} descargadas).")
+    print(f"{numero_raw}: Finalizado ({descargadas}/{len(imagenes)} descargadas).")
     return descargadas
 
 
@@ -213,7 +213,7 @@ async def descargar_todos(
                     image_delay=image_delay,
                 )
                 if delay > 0 and idx < len(capitulos) - 1:
-                    print(f" Pausa anti-rate-limit entre capítulos ({delay}s)...")
+                    print(f"Pausa anti-rate-limit entre capítulos ({delay}s)...")
                     await asyncio.sleep(delay)
     finally:
         if pw_browser:

@@ -48,23 +48,23 @@ async def run_download_from_file(cfg: ScraperConfig):
     """Descarga imágenes directamente desde un archivo JSON previo sin navegar la web ni abrir navegador."""
     file_path = cfg.file
     if not os.path.exists(file_path):
-        print(f" Error: El archivo especificado no existe: {file_path}")
+        print(f"Error: El archivo especificado no existe: {file_path}")
         sys.exit(1)
 
     print("=" * 60)
-    print(" MODO DESCARGA DIRECTA DESDE ARCHIVO")
-    print(f" Archivo fuente: {file_path}")
-    print(f" Delay entre capítulos: {cfg.delay}s")
+    print("MODO DESCARGA DIRECTA DESDE ARCHIVO")
+    print(f"Archivo fuente: {file_path}")
+    print(f"Delay entre capítulos: {cfg.delay}s")
     if cfg.image_delay > 0:
-        print(f" Delay entre imágenes: {cfg.image_delay}s")
-    print(f" Respaldo Chromium (anti-403): Activado")
+        print(f"Delay entre imágenes: {cfg.image_delay}s")
+    print(f"Respaldo Chromium (anti-403): Activado")
     print("=" * 60)
 
     try:
         with open(file_path, "r", encoding="utf-8") as f:
             data = json.load(f)
     except Exception as e:
-        print(f" Error al leer el archivo JSON: {e}")
+        print(f"Error al leer el archivo JSON: {e}")
         sys.exit(1)
 
     # El JSON puede ser una lista de capítulos o un diccionario con metadatos + capítulos
@@ -75,11 +75,11 @@ async def run_download_from_file(cfg: ScraperConfig):
         todos_capitulos = data.get("capitulos") or data.get("chapters") or data.get("items") or []
         info_meta = data.get("info", {})
     else:
-        print(" Error: Formato de archivo JSON no reconocido.")
+        print("Error: Formato de archivo JSON no reconocido.")
         sys.exit(1)
 
     if not todos_capitulos:
-        print(" Error: No se encontraron capítulos en el archivo.")
+        print("Error: No se encontraron capítulos en el archivo.")
         sys.exit(1)
 
     # Determinar nombre de la serie
@@ -92,8 +92,8 @@ async def run_download_from_file(cfg: ScraperConfig):
         base = re.sub(r"(_|-)(master|chapters|info).*$", "", base)
         series_name = slugify(base) or "serie_descargada"
 
-    print(f" Serie objetivo: {series_name}")
-    print(f" Capítulos disponibles en archivo: {len(todos_capitulos)}")
+    print(f"Serie objetivo: {series_name}")
+    print(f"Capítulos disponibles en archivo: {len(todos_capitulos)}")
 
     # Aplicar filtros (start, end, limit)
     capitulos = filter_chapters(
@@ -104,7 +104,7 @@ async def run_download_from_file(cfg: ScraperConfig):
     )
 
     if cfg.start is not None or cfg.end is not None or cfg.limit is not None:
-        print(f" Capítulos seleccionados tras filtros: {len(capitulos)}")
+        print(f"Capítulos seleccionados tras filtros: {len(capitulos)}")
         if cfg.start is not None:
             print(f"  - Desde capítulo: {cfg.start}")
         if cfg.end is not None:
@@ -113,26 +113,26 @@ async def run_download_from_file(cfg: ScraperConfig):
             print(f"  - Límite máximo: {cfg.limit}")
 
     if not capitulos:
-        print(" Advertencia: Ningún capítulo coincide con los filtros aplicados (--start, --end, --limit).")
+        print("Advertencia: Ningún capítulo coincide con los filtros aplicados (--start, --end, --limit).")
         nums = [c.get("numero_float") for c in todos_capitulos if c.get("numero_float") is not None]
         if nums:
-            print(f" Pista: Los capítulos disponibles en este archivo van del {min(nums):g} al {max(nums):g}.")
+            print(f"Pista: Los capítulos disponibles en este archivo van del {min(nums):g} al {max(nums):g}.")
         return
 
     # Verificar que tengan imágenes
     con_imagenes = sum(1 for c in capitulos if c.get("imagenes"))
     if con_imagenes == 0:
-        print(" Advertencia: Ninguno de los capítulos seleccionados tiene el campo 'imagenes'.")
-        print("  Asegúrate de haber generado el archivo con el modo 'scrape' (ej: --mode scrape).")
+        print("Advertencia: Ninguno de los capítulos seleccionados tiene el campo 'imagenes'.")
+        print("Asegúrate de haber generado el archivo con el modo 'scrape' (ej: --mode scrape).")
         return
 
     total_imgs = sum(len(c.get("imagenes", [])) for c in capitulos)
     series_folder = os.path.join(cfg.output_dir, sanitize_name(series_name))
 
     print("\n" + "=" * 60)
-    print(f" INICIANDO DESCARGA AL DISCO ({total_imgs} imágenes en total)")
-    print(f" Carpeta de destino: {series_folder}/")
-    print(f" Concurrencia de descarga: {cfg.download_concurrency}")
+    print(f"INICIANDO DESCARGA AL DISCO ({total_imgs} imágenes en total)")
+    print(f"Carpeta de destino: {series_folder}/")
+    print(f"Concurrencia de descarga: {cfg.download_concurrency}")
     print("=" * 60)
 
     await descargar_todos(
@@ -142,7 +142,7 @@ async def run_download_from_file(cfg: ScraperConfig):
         delay=cfg.delay,
         image_delay=cfg.image_delay,
     )
-    print("\n ¡DESCARGA DESDE ARCHIVO COMPLETADA CON ÉXITO!")
+    print("\n¡DESCARGA DESDE ARCHIVO COMPLETADA CON ÉXITO!")
 
 
 async def run_scraper(cfg: ScraperConfig):
@@ -152,7 +152,7 @@ async def run_scraper(cfg: ScraperConfig):
         return
 
     if not cfg.url:
-        print(" Error: No se proporcionó ninguna URL ni archivo (--file).")
+        print("Error: No se proporcionó ninguna URL ni archivo (--file).")
         print('Uso con URL:   uv run main.py --url "https://..." [opciones]')
         print('Uso con archivo: uv run main.py --file "./data/serie_master.json"')
         print("O configura los parámetros en config.toml")
@@ -161,7 +161,7 @@ async def run_scraper(cfg: ScraperConfig):
     try:
         scraper = get_scraper(cfg.url)
     except ValueError as e:
-        print(f" Error: {e}")
+        print(f"Error: {e}")
         sys.exit(1)
 
     # Crear carpetas de salida
@@ -169,15 +169,15 @@ async def run_scraper(cfg: ScraperConfig):
     os.makedirs(cfg.output_dir, exist_ok=True)
 
     print("=" * 60)
-    print(" INICIANDO SCRAPER DE MANGA/MANHWA")
-    print(f" URL objetivo: {cfg.url}")
-    print(f" Modo: {cfg.mode.upper()}")
-    print(f" Delay anti-rate-limit: {cfg.delay}s")
+    print("INICIANDO SCRAPER DE MANGA/MANHWA")
+    print(f"URL objetivo: {cfg.url}")
+    print(f"Modo: {cfg.mode.upper()}")
+    print(f"Delay anti-rate-limit: {cfg.delay}s")
     if cfg.image_delay > 0:
-        print(f" Delay entre imágenes: {cfg.image_delay}s")
-    print(f" Respaldo Chromium (anti-403): Activado")
+        print(f"Delay entre imágenes: {cfg.image_delay}s")
+    print(f"Respaldo Chromium (anti-403): Activado")
     if cfg.config_file:
-        print(f" Configuración base cargada de: {cfg.config_file}")
+        print(f"Configuración base cargada de: {cfg.config_file}")
     print("=" * 60)
 
     async with async_playwright() as p:
@@ -189,13 +189,13 @@ async def run_scraper(cfg: ScraperConfig):
         main_page = await context.new_page()
 
         # 1. Extraer metadatos de la serie
-        print(" Obteniendo información de la serie...")
+        print("Obteniendo información de la serie...")
         info = await scraper.extract_info(main_page, cfg.url)
         series_name = cfg.name or info.get("slug") or slugify(info.get("titulo", "serie"))
         info["series_name"] = series_name
 
-        print(f" Título: {info.get('titulo')}")
-        print(f" Identificador / Carpeta: {series_name}")
+        print(f"Título: {info.get('titulo')}")
+        print(f"Identificador / Carpeta: {series_name}")
 
         # Si el modo es SOLO 'info', guardamos únicamente el JSON de info y terminamos
         if cfg.mode == "info":
@@ -207,12 +207,12 @@ async def run_scraper(cfg: ScraperConfig):
             info_file = os.path.join(cfg.data_dir, info_filename)
             with open(info_file, "w", encoding="utf-8") as f:
                 json.dump(info, f, ensure_ascii=False, indent=2)
-            print(f"\n Metadatos guardados exclusivamente en: {info_file}")
+            print(f"\nMetadatos guardados exclusivamente en: {info_file}")
             await browser.close()
             return
 
         # 2. Extraer lista de capítulos
-        print("\n Obteniendo lista de capítulos...")
+        print("\nObteniendo lista de capítulos...")
         todos_capitulos = await scraper.extract_chapters(main_page, cfg.url)
         print(f"Encontrados {len(todos_capitulos)} capítulos en total.")
 
@@ -225,7 +225,7 @@ async def run_scraper(cfg: ScraperConfig):
         )
 
         if cfg.start is not None or cfg.end is not None or cfg.limit is not None:
-            print(f" Capítulos filtrados a procesar: {len(capitulos)}")
+            print(f"Capítulos filtrados a procesar: {len(capitulos)}")
             if cfg.start is not None:
                 print(f"  - Desde capítulo: {cfg.start}")
             if cfg.end is not None:
@@ -234,7 +234,7 @@ async def run_scraper(cfg: ScraperConfig):
                 print(f"  - Límite máximo: {cfg.limit}")
 
         if not capitulos:
-            print(" Advertencia: Ningún capítulo coincide con los filtros especificados.")
+            print("Advertencia: Ningún capítulo coincide con los filtros especificados.")
             await browser.close()
             return
 
@@ -255,12 +255,12 @@ async def run_scraper(cfg: ScraperConfig):
             }
             with open(chapters_file, "w", encoding="utf-8") as f:
                 json.dump(output_data, f, ensure_ascii=False, indent=2)
-            print(f"\n Lista de capítulos guardada exclusivamente en: {chapters_file}")
+            print(f"\nLista de capítulos guardada exclusivamente en: {chapters_file}")
             await browser.close()
             return
 
         # 3. Modo 'scrape' o 'download': Extraer enlaces de imágenes de cada capítulo de forma concurrente
-        print(f"\n Extrayendo imágenes con concurrencia ({cfg.concurrency} pestañas)...")
+        print(f"\nExtrayendo imágenes con concurrencia ({cfg.concurrency} pestañas)...")
         sem = asyncio.Semaphore(cfg.concurrency)
 
         tareas = [
@@ -296,7 +296,7 @@ async def run_scraper(cfg: ScraperConfig):
         }
         with open(master_file, "w", encoding="utf-8") as f:
             json.dump(master_data, f, ensure_ascii=False, indent=2)
-        print(f"\n Datos completos con URLs de imágenes guardados en: {master_file}")
+        print(f"\nDatos completos con URLs de imágenes guardados en: {master_file}")
 
         # Cerrar navegador ya que Playwright ya no se necesita
         await browser.close()
@@ -305,9 +305,9 @@ async def run_scraper(cfg: ScraperConfig):
     if cfg.mode == "download":
         total_imgs = sum(len(c.get("imagenes", [])) for c in capitulos_procesados)
         print("\n" + "=" * 60)
-        print(f" INICIANDO DESCARGA DE IMÁGENES AL DISCO ({total_imgs} imágenes en total)")
-        print(f" Directorio de descarga: {cfg.output_dir}/{series_name}/")
-        print(f" Concurrencia de descargas: {cfg.download_concurrency}")
+        print(f"INICIANDO DESCARGA DE IMÁGENES AL DISCO ({total_imgs} imágenes en total)")
+        print(f"Directorio de descarga: {cfg.output_dir}/{series_name}/")
+        print(f"Concurrencia de descargas: {cfg.download_concurrency}")
         print("=" * 60)
 
         series_folder = os.path.join(cfg.output_dir, sanitize_name(series_name))
@@ -319,7 +319,7 @@ async def run_scraper(cfg: ScraperConfig):
             image_delay=cfg.image_delay,
             playwright_context=context,
         )
-        print("\n ¡PROCESO DE DESCARGA COMPLETADO CON ÉXITO!")
+        print("\n¡PROCESO DE DESCARGA COMPLETADO CON ÉXITO!")
 
 
 def main():
