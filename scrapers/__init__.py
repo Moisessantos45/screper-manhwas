@@ -1,10 +1,12 @@
 from scrapers.base import BaseScraper
 from scrapers.manhwaweb import ManhwaWebScraper
 from scrapers.lector_mangas import LectorMangasScraper
+from scrapers.lectorxd import LectorXDScraper
 
 SCRAPERS = [
     ManhwaWebScraper,
     LectorMangasScraper,
+    LectorXDScraper,
 ]
 
 

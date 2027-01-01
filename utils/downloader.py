@@ -26,6 +26,8 @@ def obtener_referer_adecuado(url: str, intento: int = 1) -> str | None:
     url_lower = url.lower()
     if "lector-mangas.lat"in url_lower:
         return "https://lector-mangas.lat/"
+    if "lectorxd.com" in url_lower or "cdnlxd.xyz" in url_lower:
+        return "https://lectorxd.com/"
     if "manhwaweb.com"in url_lower or "img1mw.xyz"in url_lower or "img2mw.xyz"in url_lower:
         return "https://www.manhwaweb.com/"
 
@@ -81,7 +83,8 @@ async def descargar_imagen(
                     # descargamos a través de la pila de red real de Chromium (bypassa Cloudflare)
                     if response.status_code == 403 and playwright_context is not None:
                         try:
-                            req_headers = {"Referer": "https://www.manhwaweb.com/"} if "img1mw"in url else {}
+                            ref = obtener_referer_adecuado(url, intento=1)
+                            req_headers = {"Referer": ref} if ref else {}
                             pw_res = await playwright_context.request.get(url, headers=req_headers, timeout=30000)
                             if pw_res.status == 200:
                                 body = await pw_res.body()

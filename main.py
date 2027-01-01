@@ -160,6 +160,7 @@ async def run_scraper(cfg: ScraperConfig):
 
     try:
         scraper = get_scraper(cfg.url)
+        scraper.headless = cfg.headless
     except ValueError as e:
         print(f"Error: {e}")
         sys.exit(1)
@@ -298,28 +299,28 @@ async def run_scraper(cfg: ScraperConfig):
             json.dump(master_data, f, ensure_ascii=False, indent=2)
         print(f"\nDatos completos con URLs de imágenes guardados en: {master_file}")
 
-        # Cerrar navegador ya que Playwright ya no se necesita
+        # 4. Modo 'download': Descargar imágenes al disco (antes de cerrar el navegador para mantener el fallback)
+        if cfg.mode == "download":
+            total_imgs = sum(len(c.get("imagenes", [])) for c in capitulos_procesados)
+            print("\n" + "=" * 60)
+            print(f"INICIANDO DESCARGA DE IMÁGENES AL DISCO ({total_imgs} imágenes en total)")
+            print(f"Directorio de descarga: {cfg.output_dir}/{series_name}/")
+            print(f"Concurrencia de descargas: {cfg.download_concurrency}")
+            print("=" * 60)
+
+            series_folder = os.path.join(cfg.output_dir, sanitize_name(series_name))
+            await descargar_todos(
+                capitulos=capitulos_procesados,
+                base_dir=series_folder,
+                max_concurrent=cfg.download_concurrency,
+                delay=cfg.delay,
+                image_delay=cfg.image_delay,
+                playwright_context=context,
+            )
+            print("\n¡PROCESO DE DESCARGA COMPLETADO CON ÉXITO!")
+
+        # Cerrar navegador al finalizar todo
         await browser.close()
-
-    # 4. Modo 'download': Descargar imágenes al disco
-    if cfg.mode == "download":
-        total_imgs = sum(len(c.get("imagenes", [])) for c in capitulos_procesados)
-        print("\n" + "=" * 60)
-        print(f"INICIANDO DESCARGA DE IMÁGENES AL DISCO ({total_imgs} imágenes en total)")
-        print(f"Directorio de descarga: {cfg.output_dir}/{series_name}/")
-        print(f"Concurrencia de descargas: {cfg.download_concurrency}")
-        print("=" * 60)
-
-        series_folder = os.path.join(cfg.output_dir, sanitize_name(series_name))
-        await descargar_todos(
-            capitulos=capitulos_procesados,
-            base_dir=series_folder,
-            max_concurrent=cfg.download_concurrency,
-            delay=cfg.delay,
-            image_delay=cfg.image_delay,
-            playwright_context=context,
-        )
-        print("\n¡PROCESO DE DESCARGA COMPLETADO CON ÉXITO!")
 
 
 def main():
