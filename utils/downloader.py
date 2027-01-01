@@ -28,6 +28,8 @@ def obtener_referer_adecuado(url: str, intento: int = 1) -> str | None:
         return "https://lector-mangas.lat/"
     if "lectorxd.com" in url_lower or "cdnlxd.xyz" in url_lower:
         return "https://lectorxd.com/"
+    if "swordhound.com" in url_lower or "abyssrift.com" in url_lower:
+        return "https://w29.swordhound.com/"
     if "manhwaweb.com"in url_lower or "img1mw.xyz"in url_lower or "img2mw.xyz"in url_lower:
         return "https://www.manhwaweb.com/"
 
