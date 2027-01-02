@@ -129,18 +129,31 @@ class ManhwaWebScraper(BaseScraper):
         if not url:
             return []
 
-        await page.goto(url, wait_until="domcontentloaded", timeout=60000)
-        await page.wait_for_selector("div.flex-col", timeout=15000)
+        real_img_selector = "div.flex-col img.w-full[src^='http']:not([src*='loading.gif'])"
 
-        # Scroll para lazy load
-        await self.scroll_to_bottom(page, step=500, delay_ms=70)
+        for intento in range(2):
+            await page.goto(url, wait_until="domcontentloaded", timeout=60000)
+            try:
+                # Esperar a que la API del sitio termine y renderice al menos una imagen real
+                await page.wait_for_selector(real_img_selector, timeout=30000)
+                break
+            except Exception:
+                if intento == 0:
+                    await page.wait_for_timeout(2000)
+                    continue
+                return []
+
+        # Scroll para garantizar que se carguen todas las imágenes lazy-load
+        await self.scroll_to_bottom(page, step=600, delay_ms=60)
         await page.wait_for_timeout(1000)
 
-        image_elements = await page.locator("div.flex-col img.w-full").all()
+        image_elements = await page.locator(real_img_selector).all()
         urls_imagenes = []
+        seen = set()
         for img in image_elements:
-            src = await img.get_attribute("src")
-            if src and "loading.gif"not in src:
+            src = (await img.get_attribute("src") or "").strip()
+            if src and "loading.gif" not in src and src not in seen:
+                seen.add(src)
                 urls_imagenes.append(src)
 
         return urls_imagenes
